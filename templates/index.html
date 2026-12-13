@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mestre das Ofertas / Grupo Vip</title>
+  <title>Mestre das Ofertas / Grupo 100% GRATUITO</title>
   <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo.jpeg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -29,8 +29,7 @@
   <div class="main-wrapper">
     <div class="ofertas-destaque-container">
       <h3 class="ofertas-titulo">
-        <i class="fa-solid fa-bolt"></i>
-        <span>MONITORAMENTO DE OFERTAS 100% GRATUITO</span>
+        <span>GRUPO DE OFERTAS 100% GRATUITO</span>
       </h3>
 
       <div class="carrossel-track-container" id="carrosselAuto">
@@ -44,9 +43,6 @@
                 <span class="preco-antigo-vitrine">{{ p.preco_antigo }}</span>
                 <span class="preco-novo-vitrine">{{ p.preco_novo }}</span>
               </div>
-              <button type="button" onclick="registrarClique()" class="btn-pegar-oferta">
-                Entrar no Grupo <i class="fa-solid fa-arrow-right"></i>
-              </button>
             </div>
           </div>
           {% endfor %}
@@ -60,9 +56,6 @@
                 <span class="preco-antigo-vitrine">{{ p.preco_antigo }}</span>
                 <span class="preco-novo-vitrine">{{ p.preco_novo }}</span>
               </div>
-              <button type="button" onclick="registrarClique()" class="btn-pegar-oferta">
-                Entrar no Grupo <i class="fa-solid fa-arrow-right"></i>
-              </button>
             </div>
           </div>
           {% endfor %}
@@ -92,11 +85,7 @@
         </div>
       </div>
 
-      <div class="badge">
-        <i class="fa-solid fa-volume-xmark"></i> DEIXE O GRUPO NO SILENCIOSO
-      </div>
-
-      <h1 class="title">Ofertas &amp; Cupons Exclusivos</h1>
+      <h1 class="title">OFERTAS E CUPONS EXCLUSIVOS</h1>
       <p class="subtitle">
         Economize diariamente em compras online. Receba cupons limitados e promoções diretamente no WhatsApp.
       </p>
@@ -120,15 +109,6 @@
         </div>
       </div>
 
-      <div class="countdown-box">
-        <span class="countdown-label"><i class="fa-solid fa-clock"></i> Vagas promocionais encerram em:</span>
-        <div id="countdown" class="countdown-timer">02:14:59</div>
-        <div class="online-counter-box" style="margin-top: 10px; margin-bottom: 0;">
-          <i class="fa-solid fa-circle"></i>
-          <span><strong id="contador-pessoas">142</strong> Pessoas entraram nas últimas 24 horas</span>
-        </div>
-      </div>
-
       <div class="benefits-list">
         <div class="benefit-item">
           <i class="fa-solid fa-volume-xmark icon"></i>
@@ -148,51 +128,21 @@
           <i class="fa-solid fa-shield-halved icon"></i>
           <div>
             <strong>Links 100% Seguros</strong>
-            <p>Todas as lojas oficiais (Amazon, Mercado Livre, Shopee).</p>
+            <p>Todas as lojas são oficiais (Amazon, Mercado Livre, Shopee).</p>
           </div>
         </div>
       </div>
 
       <div class="footer-info">
-        <p><i class="fa-solid fa-lock"></i> Canal oficial e gratuito</p>
+        <p><i class="fa-solid fa-lock"></i> Canal oficial e totalmente gratuito</p>
       </div>
     </div>
   </div>
 
   <script>
-    let tempoTotal = 2 * 3600 + 14 * 60 + 59;
-    const timerElement = document.getElementById("countdown");
-    setInterval(function () {
-      if (tempoTotal <= 0) return;
-      tempoTotal--;
-      const horas = Math.floor(tempoTotal / 3600);
-      const minutos = Math.floor((tempoTotal % 3600) / 60);
-      const segundos = tempoTotal % 60;
-      if (timerElement) {
-        timerElement.textContent =
-          String(horas).padStart(2, "0") + ":" +
-          String(minutos).padStart(2, "0") + ":" +
-          String(segundos).padStart(2, "0");
-      }
-    }, 1000);
-
     function registrarClique() {
       window.location.href = "/redirecionar";
     }
-
-    let totalPessoas = 142;
-    const contadorElemento = document.getElementById("contador-pessoas");
-    setInterval(function () {
-      const variacao = Math.random();
-      if (variacao > 0.10) {
-        totalPessoas += Math.floor(Math.random() * 2) + 1;
-      } else if (variacao < 0.5 && totalPessoas > 120) {
-        totalPessoas -= 1;
-      }
-      if (contadorElemento) {
-        contadorElemento.textContent = totalPessoas;
-      }
-    }, 3000);
 
     const container = document.getElementById("carrosselAuto");
     const track = document.getElementById("trackItems");
