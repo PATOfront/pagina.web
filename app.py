@@ -15,12 +15,14 @@ app = Flask(
 
 WHATSAPP_LINK_PADRAO = "https://chat.whatsapp.com/BlfLXEyAKUK4Ki9TiDw8JR"
 MAX_TEXTO_LEN = 200
+DOMINIOS_WHATSAPP_PERMITIDOS = {"chat.whatsapp.com", "whatsapp.com", "www.whatsapp.com"}
 
 
 def get_whatsapp_link() -> str:
   link = os.environ.get("WHATSAPP_GROUP_LINK", WHATSAPP_LINK_PADRAO).strip()
   parsed = urlparse(link)
-  if parsed.scheme == "https" and parsed.netloc:
+  host = (parsed.hostname or "").lower()
+  if parsed.scheme == "https" and host in DOMINIOS_WHATSAPP_PERMITIDOS:
     return link
   return WHATSAPP_LINK_PADRAO
 
@@ -45,15 +47,13 @@ def init_db() -> None:
   with get_db_connection() as conn:
     cursor = conn.cursor()
 
-    # Tabela existente de cliques
     cursor.execute("""
             CREATE TABLE IF NOT EXISTS cliques (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 data_hora TEXT NOT NULL
             )
-            """)
+        """)
 
-    # Tabela para o carrossel dinâmico de produtos
     cursor.execute("""
             CREATE TABLE IF NOT EXISTS produtos_dinamicos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,15 +62,15 @@ def init_db() -> None:
                 preco_novo TEXT NOT NULL,
                 imagem_url TEXT NOT NULL
             )
-            """)
+        """)
 
     cursor.execute("SELECT COUNT(*) FROM produtos_dinamicos")
     if cursor.fetchone()[0] == 0:
       produtos_iniciais = [
           (
               (
-                  "Ar Condicionado Split Inverter 18000 BTUs Hisense Hi-Efficiency"
-                  " Frio AS - 220V"
+                  "Ar Condicionado Split Inverter 18000 BTUs Hisense"
+                  " Hi-Efficiency Frio AS - 220V"
               ),
               "R$ 3.554,44",
               "R$ 2.650,40",
@@ -130,17 +130,15 @@ def init_db() -> None:
       ]
       cursor.executemany(
           """
-                INSERT OR IGNORE INTO produtos_dinamicos
-                (titulo, preco_antigo, preco_novo, imagem_url)
+                INSERT OR IGNORE INTO produtos_dinamicos (titulo, preco_antigo, preco_novo, imagem_url)
                 VALUES (?, ?, ?, ?)
-                """,
+            """,
           produtos_iniciais,
       )
 
     conn.commit()
 
 
-# Garante a criação das tabelas ao iniciar com Gunicorn ou direto
 init_db()
 
 
@@ -148,7 +146,9 @@ init_db()
 def aplicar_cabecalhos_seguranca(response):
   response.headers.setdefault("X-Content-Type-Options", "nosniff")
   response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
-  response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+  response.headers.setdefault(
+      "Referrer-Policy", "strict-origin-when-cross-origin"
+  )
   return response
 
 
@@ -160,11 +160,6 @@ def registrar_clique_no_banco() -> int:
     conn.commit()
     cursor.execute("SELECT COUNT(*) FROM cliques")
     total = cursor.fetchone()[0]
-
-  print(
-      f"\n >>> [SUCESSO] Clique salvo! Total de cliques no banco: {total} em"
-      f" {data_hora} <<<\n"
-  )
   return total
 
 
@@ -176,7 +171,7 @@ def index():
             SELECT titulo, preco_antigo, preco_novo, imagem_url
             FROM produtos_dinamicos
             ORDER BY id DESC
-            """)
+        """)
     produtos_db = cursor.fetchall()
 
   produtos = [
@@ -188,18 +183,15 @@ def index():
       }
       for p in produtos_db
   ]
-
   return render_template("index.html", produtos=produtos)
 
 
-# Rota de transição (Obrigado / Redirecionando)
 @app.route("/redirecionar")
 def redirecionar():
   registrar_clique_no_banco()
   return render_template("obrigado.html", link_whatsapp=get_whatsapp_link())
 
 
-# Mantida caso queira redirecionamento direto antigo
 @app.route("/registrar-clique")
 def registrar_clique():
   registrar_clique_no_banco()
@@ -228,6 +220,3 @@ if __name__ == "__main__":
   debug_mode = os.environ.get("FLASK_DEBUG", "false").strip().lower() == "true"
   port = int(os.environ.get("PORT", "5000"))
   app.run(debug=debug_mode, host="0.0.0.0", port=port)
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
